@@ -1,20 +1,21 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useMemo, useState, useCallback } from "react";
+import { useAuth } from "./AuthContext";
 
 const CartContext = createContext(null);
 const STORAGE_KEY = "singha-cart";
 
-const readCart = () => {
+const readCart = (storageKey) => {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(storageKey);
     return raw ? JSON.parse(raw) : [];
   } catch {
     return [];
   }
 };
 
-export const CartProvider = ({ children }) => {
-  const [items, setItems] = useState(readCart);
+const CartStateProvider = ({ children, storageKey }) => {
+  const [items, setItems] = useState(() => readCart(storageKey));
 
   const addItem = useCallback(
     (product, quantity = 1) => {
@@ -43,29 +44,29 @@ export const CartProvider = ({ children }) => {
           )
         : [...items, { ...product, quantity: Number(quantity) }];
 
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      localStorage.setItem(storageKey, JSON.stringify(next));
       setItems(next);
       return { ok: true };
     },
-    [items]
+    [items, storageKey]
   );
 
   const removeItem = useCallback(
     (id) => {
       setItems((currentItems) => {
         const next = currentItems.filter((item) => item.id !== id);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        localStorage.setItem(storageKey, JSON.stringify(next));
         return next;
       });
     },
-    []
+    [storageKey]
   );
 
   const setQuantity = useCallback(
     (id, quantity, availableStock) => {
       if (quantity < 1) {
         const next = items.filter((item) => item.id !== id);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        localStorage.setItem(storageKey, JSON.stringify(next));
         setItems(next);
         return { ok: true };
       }
@@ -88,17 +89,17 @@ export const CartProvider = ({ children }) => {
       const next = items.map((item) =>
         item.id === id ? { ...item, stock, quantity } : item
       );
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      localStorage.setItem(storageKey, JSON.stringify(next));
       setItems(next);
       return { ok: true };
     },
-    [items]
+    [items, storageKey]
   );
 
   const clear = useCallback(() => {
     setItems([]);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
-  }, []);
+    localStorage.setItem(storageKey, JSON.stringify([]));
+  }, [storageKey]);
 
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = items.reduce(
@@ -112,6 +113,18 @@ export const CartProvider = ({ children }) => {
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+};
+
+export const CartProvider = ({ children }) => {
+  const { isLoggedIn, user } = useAuth();
+  const userId = isLoggedIn ? String(user?.id || user?._id || "") : "";
+  const storageKey = userId ? `${STORAGE_KEY}:${userId}` : STORAGE_KEY;
+
+  return (
+    <CartStateProvider key={storageKey} storageKey={storageKey}>
+      {children}
+    </CartStateProvider>
+  );
 };
 
 export const useCart = () => {

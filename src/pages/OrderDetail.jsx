@@ -13,7 +13,7 @@ import {
   Paper,
   SimpleGrid,
   Stack,
-  Stepper,
+  Timeline,
   Text,
   Title,
 } from "@mantine/core";
@@ -23,11 +23,19 @@ import { formatPrice } from "../lib/api";
 import {
   FALLBACK_IMAGE,
   STATUS_COLORS,
-  STATUS_STEPS,
   formatDate,
+  formatDateTime,
 } from "../lib/orders";
 
 const WHATSAPP_NUMBER = "9779861616232";
+
+const statusTitle = (status) =>
+  ({
+    pending: "Order placed",
+    confirmed: "Order confirmed",
+    delivered: "Delivered",
+    cancelled: "Cancelled",
+  })[status] || status.charAt(0).toUpperCase() + status.slice(1);
 
 const Row = ({ label, value, bold }) => (
   <Group justify="space-between">
@@ -85,7 +93,6 @@ const OrderDetail = () => {
   }
 
   const cancelled = order.status === "cancelled";
-  const activeStep = Math.max(STATUS_STEPS.indexOf(order.status), 0);
   const whatsappLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
     `Hello, I have a question about ${order.label}`
   )}`;
@@ -124,15 +131,30 @@ const OrderDetail = () => {
 
         {cancelError && <Alert color="red">{cancelError}</Alert>}
 
-        {!cancelled && (
-          <Paper withBorder radius="md" p="lg">
-            <Stepper active={activeStep} size="sm" color="gold">
-              <Stepper.Step label="Placed" />
-              <Stepper.Step label="Confirmed" />
-              <Stepper.Step label="Delivered" />
-            </Stepper>
-          </Paper>
-        )}
+        <Paper withBorder radius="md" p="lg">
+          <Title order={5} mb="lg">
+            Tracking timeline
+          </Title>
+          <Timeline
+            active={order.statusHistory.length - 1}
+            bulletSize={20}
+            lineWidth={2}
+            color={cancelled ? "red" : "gold"}
+          >
+            {order.statusHistory.map((event, index) => (
+              <Timeline.Item
+                key={`${event.status}-${event.changedAt || index}`}
+                title={statusTitle(event.status)}
+              >
+                <Text size="sm" c="dimmed">
+                  {event.changedAt
+                    ? formatDateTime(event.changedAt)
+                    : "Update time not available"}
+                </Text>
+              </Timeline.Item>
+            ))}
+          </Timeline>
+        </Paper>
 
         <Paper withBorder radius="md">
           <Stack gap={0}>

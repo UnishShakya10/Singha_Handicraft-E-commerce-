@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import {
   Alert,
   Anchor,
@@ -16,7 +16,15 @@ import { api } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import AuthPageLayout from "./AuthPageLayout";
 
-const Login = ({ opened, onClose, onSignup, onSuccess, pageMode = false, signupSuccess = false }) => {
+const Login = ({
+  opened,
+  onClose,
+  onSignup,
+  onSuccess,
+  pageMode = false,
+  signupSuccess = false,
+  passwordResetSuccess = false,
+}) => {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -69,6 +77,11 @@ const Login = ({ opened, onClose, onSignup, onSuccess, pageMode = false, signupS
               Account created. Please sign in to continue.
             </Alert>
           )}
+          {passwordResetSuccess && (
+            <Alert color="green" variant="light">
+              Password updated. Please sign in with your new password.
+            </Alert>
+          )}
           <TextInput
             label="Email"
             placeholder="you@email.com"
@@ -88,6 +101,19 @@ const Login = ({ opened, onClose, onSignup, onSuccess, pageMode = false, signupS
             leftSection={<Lock size={16} />}
             size={pageMode ? "md" : undefined}
           />
+          {pageMode && (
+            <Anchor
+              component={Link}
+              to="/forgot-password"
+              state={{ email }}
+              size="sm"
+              c="dark"
+              fw={600}
+              style={{ alignSelf: "flex-end", marginTop: "-12px" }}
+            >
+              Forgot password?
+            </Anchor>
+          )}
           {message && (
             <Alert color="red" variant="light">
               {message}

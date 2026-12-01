@@ -33,9 +33,13 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => readUser());
   const claims = readClaims(token);
   const role = String(claims?.role || "").toLowerCase();
+  const tokenUserId = claims?.id;
   const authenticatedUser = useMemo(
-    () => (user && role ? { ...user, role } : user),
-    [user, role]
+    () =>
+      user && role
+        ? { ...user, id: user.id || user._id || tokenUserId, role }
+        : user,
+    [user, role, tokenUserId]
   );
 
   const login = useCallback((nextToken, nextUser) => {

@@ -13,7 +13,7 @@ import {
   Text,
   Title,
 } from "@mantine/core";
-import { Eye, XCircle } from "lucide-react";
+import { Eye, MapPin, XCircle } from "lucide-react";
 import { api, formatPrice } from "../lib/api";
 
 const normalizeOrderStatus = (status) =>
@@ -145,6 +145,15 @@ const Orders = () => {
 
               {/* Footer */}
               <Group justify="flex-end">
+                <Button
+                  component={Link}
+                  to={`/orders/${encodeURIComponent(order._id)}`}
+                  variant="light"
+                  color="dark"
+                  leftSection={<MapPin size={16} />}
+                >
+                  Track order
+                </Button>
                 {normalizeOrderStatus(order.status) === "pending" && (
                   <Button
                     variant="light"

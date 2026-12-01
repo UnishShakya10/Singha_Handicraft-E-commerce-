@@ -9,6 +9,7 @@ const LoginPage = () => {
     <Login
       pageMode
       signupSuccess={location.state?.signupSuccess}
+      passwordResetSuccess={location.state?.passwordResetSuccess}
       onSignup={() => navigate("/signup")}
       onSuccess={(_, destination) => navigate(destination, { replace: true })}
     />

@@ -17,6 +17,7 @@ import InvoicePage from "./pages/InvoicePage";
 import AdminDashboard from "./admin/AdminDashboard";
 import LoginPage from "./sign/login/LoginPage";
 import SignupPage from "./sign/login/SignupPage";
+import ForgotPasswordPage from "./sign/login/ForgotPasswordPage";
 import PrivateRoute from "./routes/PrivateRoute";
 import AdminRoute from "./routes/AdminRoute";
 import CustomerRoute from "./routes/CustomerRoute";
@@ -25,7 +26,10 @@ const App = () => {
   const { pathname, hash } = useLocation();
 
   const isAdminRoute = pathname.startsWith("/admin");
-  const isAuthRoute = pathname === "/login" || pathname === "/signup";
+  const isAuthRoute =
+    pathname === "/login" ||
+    pathname === "/signup" ||
+    pathname === "/forgot-password";
 
   useEffect(() => {
     if (hash) {
@@ -56,6 +60,7 @@ const App = () => {
           <Route path="/home" element={<Home />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/shop" element={<Shop />} />

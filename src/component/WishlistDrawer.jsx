@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import {
+  Alert,
   ActionIcon,
   Affix,
   Button,
@@ -20,7 +21,12 @@ import { formatPrice } from "../lib/api";
 
 const WishlistDrawer = () => {
   const [opened, { close, toggle }] = useDisclosure(false);
-  const { items: savedItems, removeItem } = useWishlist();
+  const {
+    items: savedItems,
+    removeItem,
+    syncError,
+    isLoggedIn,
+  } = useWishlist();
   const { products } = useProducts();
   const items = savedItems.filter((item) => (
     products.some((product) => product.id === item.id && product.isActive !== false)
@@ -65,6 +71,11 @@ const WishlistDrawer = () => {
         }
       >
         <Stack h="calc(100vh - 140px)" justify="space-between">
+          {syncError && (
+            <Alert color="red" variant="light">
+              {syncError}
+            </Alert>
+          )}
           <ScrollArea flex={1}>
             {items.length === 0 ? (
               <Stack align="center" py="xl" gap="md">
@@ -110,7 +121,9 @@ const WishlistDrawer = () => {
             <Stack gap="sm">
               <Divider />
               <Text size="xs" c="dimmed">
-                Your favourites stay saved here until you remove them.
+                {isLoggedIn
+                  ? "We’ll email you when a saved piece comes back in stock."
+                  : "Sign in to get email alerts when saved pieces return to stock."}
               </Text>
             </Stack>
           )}

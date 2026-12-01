@@ -43,6 +43,19 @@ export const formatDate = (value) => {
       });
 };
 
+export const formatDateTime = (value) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? ""
+    : date.toLocaleString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+};
+
 export const formatAddress = (address) => {
   if (!address) return "";
   if (typeof address === "string") return address;
@@ -116,12 +129,29 @@ export const normalizeOrder = (order, products = []) => {
 
   const itemsTotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
   const id = String(order._id || order.id);
+  const status = normalizeStatus(order.status);
+  const statusHistory = Array.isArray(order.statusHistory)
+    ? order.statusHistory
+        .filter((event) => event?.status)
+        .map((event) => ({
+          status: normalizeStatus(event.status),
+          changedAt: event.changedAt || null,
+        }))
+    : [];
+
+  if (!statusHistory.some((event) => event.status === "pending")) {
+    statusHistory.unshift({ status: "pending", changedAt: order.createdAt });
+  }
+  if (statusHistory[statusHistory.length - 1]?.status !== status) {
+    statusHistory.push({ status, changedAt: null });
+  }
 
   return {
     id,
     label: order.invoiceNumber || `Order ${id.slice(-8)}`,
     createdAt: order.createdAt,
-    status: normalizeStatus(order.status),
+    status,
+    statusHistory,
     items,
     itemsTotal,
     total: Number(pick(order.subtotal, order.totalAmount, itemsTotal)),
